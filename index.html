@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoGebra AI</title>
+
+<script src="https://www.geogebra.org/apps/deployggb.js"></script>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f5f7;
+  color: #202124;
+}
+
+header {
+  background: #fff;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ddd;
+}
+
+h2 { margin: 0; }
+
+button {
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: #3975df;
+  color: white;
+  font-size: 15px;
+}
+
+main { padding: 12px; }
+
+#geogebra {
+  width: 100%;
+  min-height: 520px;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#chat {
+  display: none;
+  background: white;
+  padding: 18px;
+  margin-top: 12px;
+  border-radius: 12px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+#status {
+  color: #666;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>GeoGebra AI</h2>
+  <button onclick="toggleChat()">ChatGPT</button>
+</header>
+
+<main>
+  <div id="geogebra"></div>
+
+  <section id="chat">
+    <h3>ChatGPT-Assistent</h3>
+    <p>Stelle eine mathematische Frage.</p>
+
+    <textarea id="question"
+      placeholder="Deine mathematische Frage ..."></textarea>
+
+    <br><br>
+
+    <button onclick="askChatGPT()">
+      Mit ChatGPT öffnen
+    </button>
+
+    <p id="status">
+      Die Frage wird kopiert und kann in ChatGPT eingefügt werden.
+    </p>
+  </section>
+</main>
+
+<script>
+function toggleChat() {
+  const chat = document.getElementById("chat");
+  chat.style.display =
+    chat.style.display === "block" ? "none" : "block";
+}
+
+function askChatGPT() {
+  const question =
+    document.getElementById("question").value.trim();
+
+  if (!question) {
+    document.getElementById("status").textContent =
+      "Bitte gib zuerst eine Frage ein.";
+    return;
+  }
+
+  navigator.clipboard.writeText(question).then(() => {
+    document.getElementById("status").textContent =
+      "Frage kopiert. Füge sie in ChatGPT ein.";
+    window.open("https://chatgpt.com/", "_blank");
+  }).catch(() => {
+    document.getElementById("status").textContent =
+      "Bitte kopiere deine Frage manuell und öffne ChatGPT.";
+    window.open("https://chatgpt.com/", "_blank");
+  });
+}
+
+window.addEventListener("load", function() {
+  const params = {
+    appName: "suite",
+    width: 1200,
+    height: 650,
+    showToolBar: true,
+    showAlgebraInput: true,
+    showMenuBar: true,
+    enableFileFeatures: true
+  };
+
+  const applet = new GGBApplet(params, true);
+  applet.inject("geogebra");
+});
+</script>
+
+</body>
+</html>
