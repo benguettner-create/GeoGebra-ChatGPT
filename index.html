@@ -1,289 +1,363 @@
 
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>GeoGebra AI</title>
-
 <script src="https://www.geogebra.org/apps/deployggb.js"></script>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+html,body{
+  margin:0;width:100%;height:100%;
+  overflow:hidden;font-family:Arial,sans-serif;
+  background:white
 }
+#geogebra{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 
-html, body {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  font-family: Arial, sans-serif;
-  background: white;
+#topControls{
+  position:absolute;top:env(safe-area-inset-top,0px);
+  left:0;right:0;height:48px;z-index:12;
+  display:flex;align-items:center;
+  justify-content:space-between;pointer-events:none
 }
-
-#geogebra {
-  width: 100%;
-  height: 100%;
+.topButton{
+  pointer-events:auto;height:48px;min-width:48px;
+  padding:0 14px;border:0;border-radius:0;
+  background:rgba(255,255,255,.97);color:#333;
+  font-size:25px;display:flex;align-items:center;
+  justify-content:center;box-shadow:0 1px 3px #00000018;
+  cursor:pointer
 }
+.topButton:active{background:#eee}
+#fullscreenButton{font-size:21px}
 
-#menuButton {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 10;
-  width: 44px;
-  height: 44px;
-  border: 1px solid #ddd;
-  border-radius: 50%;
-  background: white;
-  font-size: 24px;
-  color: #333;
+#drawer{
+  display:none;position:absolute;z-index:30;
+  top:calc(env(safe-area-inset-top,0px) + 48px);
+  left:0;width:min(300px,88vw);
+  max-height:calc(100dvh - 60px);
+  overflow-y:auto;background:white;
+  border:1px solid #ddd;border-radius:0 0 12px 0;
+  box-shadow:0 5px 25px #0003;padding:8px 0
 }
-
-#drawer {
-  display: none;
-  position: absolute;
-  z-index: 20;
-  top: 10px;
-  left: 10px;
-  width: 280px;
-  max-height: 90%;
-  overflow-y: auto;
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 12px;
-  box-shadow: 0 5px 25px #0003;
-  padding: 8px 0;
+.menuTitle{padding:14px 18px;font-size:17px;font-weight:bold}
+.menuItem{
+  display:block;width:100%;min-height:46px;
+  padding:11px 18px;border:0;background:white;
+  color:#222;text-align:left;font-size:15px;cursor:pointer
 }
+.menuItem:active{background:#eee}
+.divider{height:1px;background:#ddd;margin:7px 0}
 
-.menuTitle {
-  padding: 14px 16px;
-  font-size: 17px;
-  font-weight: bold;
+#chatPanel{
+  display:none;position:absolute;z-index:40;
+  top:0;right:0;width:min(390px,100%);
+  height:100%;height:100dvh;
+  padding:calc(20px + env(safe-area-inset-top,0px)) 20px 20px;
+  background:white;border-left:1px solid #ddd;
+  box-shadow:-5px 0 20px #0002;overflow:auto
 }
-
-.menuItem {
-  width: 100%;
-  min-height: 46px;
-  padding: 10px 16px;
-  border: none;
-  background: white;
-  color: #222;
-  text-align: left;
-  font-size: 15px;
+.chatHeader{
+  display:flex;justify-content:space-between;
+  align-items:center;border-bottom:1px solid #ddd;
+  padding-bottom:12px
 }
-
-.menuItem:active {
-  background: #eee;
+.chatHeader h2{margin:0;font-size:19px}
+#closeChat{
+  border:0;border-radius:50%;width:36px;height:36px;
+  font-size:22px;background:#eee
 }
-
-.divider {
-  height: 1px;
-  background: #ddd;
-  margin: 7px 0;
+#question{
+  width:100%;min-height:120px;padding:12px;
+  border:1px solid #ccc;border-radius:9px;font-size:16px
 }
-
-#chatPanel {
-  display: none;
-  position: absolute;
-  z-index: 30;
-  top: 0;
-  right: 0;
-  width: min(390px, 100%);
-  height: 100%;
-  padding: 20px;
-  background: white;
-  border-left: 1px solid #ddd;
-  box-shadow: -5px 0 20px #0002;
+#sendQuestion{
+  width:100%;margin-top:10px;padding:13px;
+  border:0;border-radius:9px;background:#6557d2;
+  color:white;font-size:16px
 }
-
-.chatHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #ddd;
-  padding-bottom: 12px;
+#notice{
+  margin-top:15px;padding:12px;border-radius:9px;
+  background:#f3f3f5;color:#555;
+  font-size:13px;line-height:1.5;overflow-wrap:anywhere
 }
-
-.chatHeader h2 {
-  margin: 0;
-  font-size: 19px;
-}
-
-#closeChat {
-  border: none;
-  border-radius: 50%;
-  width: 36px;
-  height: 36px;
-  font-size: 22px;
-}
-
-#question {
-  width: 100%;
-  min-height: 120px;
-  padding: 12px;
-  border: 1px solid #ccc;
-  border-radius: 9px;
-  font-size: 16px;
-}
-
-#sendQuestion {
-  width: 100%;
-  margin-top: 10px;
-  padding: 13px;
-  border: none;
-  border-radius: 9px;
-  background: #6557d2;
-  color: white;
-  font-size: 16px;
-}
-
-#notice {
-  margin-top: 15px;
-  padding: 12px;
-  border-radius: 9px;
-  background: #f3f3f5;
-  color: #555;
-  font-size: 13px;
-  line-height: 1.5;
+#fileInput{display:none}
+#toast{
+  display:none;position:absolute;z-index:60;
+  left:50%;bottom:22px;transform:translateX(-50%);
+  max-width:90vw;padding:11px 15px;border-radius:9px;
+  background:#222;color:white;font-size:14px;text-align:center
 }
 </style>
 </head>
 
 <body>
-
 <div id="geogebra"></div>
 
-<button id="menuButton" onclick="toggleMenu()">☰</button>
+<div id="topControls">
+  <button class="topButton" type="button"
+    aria-label="Menü öffnen" onclick="toggleMenu()">☰</button>
+  <button id="fullscreenButton" class="topButton"
+    type="button" aria-label="Vollbild"
+    onclick="toggleFullscreen()">⛶</button>
+</div>
 
-<nav id="drawer">
+<nav id="drawer" aria-label="GeoGebra-Menü">
   <div class="menuTitle">Menü</div>
-
-  <button class="menuItem" onclick="showMessage('Diese Funktion wird noch ergänzt.')">
-    Löschen
-  </button>
-
-  <button class="menuItem" onclick="showMessage('Dateien öffnen wird noch ergänzt.')">
-    Öffnen
-  </button>
-
-  <button class="menuItem" onclick="showMessage('Teilen wird noch ergänzt.')">
-    Teilen
-  </button>
-
-  <button class="menuItem" onclick="showMessage('Export wird noch ergänzt.')">
-    Bild exportieren
-  </button>
-
-  <button class="menuItem" onclick="showMessage('Der offizielle GeoGebra-Prüfungsmodus ist nicht integriert.')">
-    Prüfungsmodus
-  </button>
-
-  <button class="menuItem" onclick="openChat()">
-    ✦ ChatGPT
-  </button>
-
+  <button class="menuItem" onclick="clearConstruction()">Neu / Löschen</button>
+  <button class="menuItem" onclick="openFilePicker()">Öffnen (.ggb)</button>
+  <button class="menuItem" onclick="saveConstruction()">Speichern (.ggb)</button>
+  <button class="menuItem" onclick="shareApp()">App teilen</button>
+  <button class="menuItem" onclick="exportImage()">Bild exportieren (PNG)</button>
+  <button class="menuItem" onclick="examNotice()">Prüfungsmodus</button>
+  <button class="menuItem" onclick="openChat()">✦ ChatGPT</button>
   <div class="divider"></div>
-
-  <button class="menuItem" onclick="showMessage('Weitere Einstellungen folgen.')">
-    Einstellungen
-  </button>
+  <button class="menuItem" onclick="toggleGrid()">Raster ein-/ausschalten</button>
+  <button class="menuItem" onclick="toggleAxes()">Achsen ein-/ausschalten</button>
 </nav>
 
-<section id="chatPanel">
+<input id="fileInput" type="file" accept=".ggb" onchange="loadConstruction(event)">
 
+<section id="chatPanel">
   <div class="chatHeader">
     <h2>ChatGPT</h2>
     <button id="closeChat" onclick="closeChat()">×</button>
   </div>
-
-  <p>
-    Stelle eine mathematische Frage.
-  </p>
-
-  <textarea
-    id="question"
-    placeholder="Deine mathematische Frage ..."
-  ></textarea>
-
-  <button id="sendQuestion" onclick="prepareQuestion()">
-    Frage vorbereiten
-  </button>
-
+  <p>Stelle eine mathematische Frage.</p>
+  <textarea id="question" placeholder="Deine mathematische Frage ..."></textarea>
+  <button id="sendQuestion" onclick="prepareQuestion()">Frage vorbereiten</button>
   <div id="notice">
     Die direkte ChatGPT-Verbindung ist noch nicht eingerichtet.
   </div>
-
 </section>
 
+<div id="toast" role="status"></div>
+
 <script>
-function toggleMenu() {
-  const menu = document.getElementById("drawer");
+let ggbApi=null;
+let gridVisible=true;
+let axesVisible=true;
+let toastTimer=null;
 
-  menu.style.display =
-    menu.style.display === "block"
-      ? "none"
-      : "block";
+function notify(message){
+  const el=document.getElementById("toast");
+  el.textContent=message;
+  el.style.display="block";
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.style.display="none",3200);
 }
 
-function closeMenu() {
-  document.getElementById("drawer").style.display = "none";
+function toggleMenu(){
+  const menu=document.getElementById("drawer");
+  menu.style.display=menu.style.display==="block"?"none":"block";
 }
 
-function openChat() {
+function closeMenu(){
+  document.getElementById("drawer").style.display="none";
+}
+
+function openChat(){
   closeMenu();
-
-  document.getElementById("chatPanel").style.display = "block";
+  document.getElementById("chatPanel").style.display="block";
 }
 
-function closeChat() {
-  document.getElementById("chatPanel").style.display = "none";
+function closeChat(){
+  document.getElementById("chatPanel").style.display="none";
 }
 
-function showMessage(message) {
+function prepareQuestion(){
+  const q=document.getElementById("question").value.trim();
+  document.getElementById("notice").textContent=q
+    ?"Die Frage ist vorbereitet, aber noch nicht gesendet. Eine direkte KI-Verbindung fehlt noch."
+    :"Bitte gib zuerst eine Frage ein.";
+}
+
+function requireApplet(){
+  if(!ggbApi){
+    notify("GeoGebra wird noch geladen. Bitte kurz warten.");
+    return false;
+  }
+  return true;
+}
+
+function clearConstruction(){
   closeMenu();
-  document.getElementById("notice").textContent = message;
-  document.getElementById("chatPanel").style.display = "block";
+  if(!requireApplet())return;
+  if(confirm("Möchtest du wirklich alle Objekte löschen?")){
+    ggbApi.newConstruction();
+    notify("Neue leere Konstruktion erstellt.");
+  }
 }
 
-function prepareQuestion() {
-  const question =
-    document.getElementById("question").value.trim();
+function openFilePicker(){
+  closeMenu();
+  document.getElementById("fileInput").click();
+}
 
-  const notice = document.getElementById("notice");
+function loadConstruction(event){
+  const file=event.target.files&&event.target.files[0];
+  if(!file)return;
 
-  if (!question) {
-    notice.textContent = "Bitte gib zuerst eine Frage ein.";
+  if(!/\.ggb$/i.test(file.name)){
+    notify("Bitte eine GeoGebra-Datei (.ggb) auswählen.");
+    event.target.value="";
     return;
   }
 
-  notice.textContent =
-    "Deine Frage wurde eingegeben. Die echte KI-Verbindung muss noch eingerichtet werden.";
-}
+  const reader=new FileReader();
 
-window.addEventListener("load", function() {
+  reader.onload=()=>{
+    try{
+      const base64=String(reader.result).split(",")[1];
+      if(!base64)throw new Error("Datei konnte nicht gelesen werden");
 
-  const parameters = {
-    appName: "graphing",
-    width: window.innerWidth,
-    height: window.innerHeight,
-    showToolBar: true,
-    showAlgebraInput: true,
-    showMenuBar: false,
-    showZoomButtons: true,
-    enableRightClick: true,
-    allowStyleBar: true
+      ggbApi.setBase64(base64,()=>{
+        notify("GeoGebra-Datei wurde geöffnet.");
+      });
+    }catch(e){
+      notify("Die Datei konnte nicht geöffnet werden.");
+    }
+    event.target.value="";
   };
 
-  const applet = new GGBApplet(parameters, true);
+  reader.onerror=()=>{
+    notify("Fehler beim Lesen der Datei.");
+    event.target.value="";
+  };
 
+  reader.readAsDataURL(file);
+}
+
+function saveConstruction(){
+  closeMenu();
+  if(!requireApplet())return;
+
+  ggbApi.getBase64(base64=>{
+    const a=document.createElement("a");
+    a.href="data:application/vnd.geogebra.file;base64,"+base64;
+    a.download="GeoGebra-Konstruktion.ggb";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    notify("Speichern wurde gestartet.");
+  });
+}
+
+function shareApp(){
+  closeMenu();
+
+  const data={
+    title:"GeoGebra AI",
+    text:"Mein GeoGebra-Rechner",
+    url:location.href
+  };
+
+  if(navigator.share){
+    navigator.share(data).catch(()=>{});
+  }else if(navigator.clipboard){
+    navigator.clipboard.writeText(location.href)
+      .then(()=>notify("Link zur App kopiert."))
+      .catch(()=>notify("Teilen ist nicht verfügbar."));
+  }else{
+    notify("Teilen ist in diesem Browser nicht verfügbar.");
+  }
+}
+
+function exportImage(){
+  closeMenu();
+  if(!requireApplet())return;
+
+  try{
+    const b64=ggbApi.getPNGBase64(2,false,undefined);
+    if(!b64)throw new Error("Kein Bild erhalten");
+
+    const a=document.createElement("a");
+    a.href="data:image/png;base64,"+b64;
+    a.download="GeoGebra-Grafik.png";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    notify("PNG-Export wurde gestartet.");
+  }catch(e){
+    notify("Der PNG-Export ist derzeit nicht verfügbar.");
+  }
+}
+
+function examNotice(){
+  closeMenu();
+  notify("Der offizielle niedersächsische Prüfungsmodus ist hier nicht integriert.");
+}
+
+function toggleGrid(){
+  closeMenu();
+  if(!requireApplet())return;
+
+  gridVisible=!gridVisible;
+  ggbApi.setGridVisible(gridVisible);
+  notify(gridVisible?"Raster eingeblendet.":"Raster ausgeblendet.");
+}
+
+function toggleAxes(){
+  closeMenu();
+  if(!requireApplet())return;
+
+  axesVisible=!axesVisible;
+  ggbApi.setAxesVisible(axesVisible,axesVisible);
+  notify(axesVisible?"Achsen eingeblendet.":"Achsen ausgeblendet.");
+}
+
+async function toggleFullscreen(){
+  const root=document.documentElement;
+
+  try{
+    if(document.fullscreenElement){
+      await document.exitFullscreen();
+      notify("Vollbildmodus beendet.");
+      return;
+    }
+
+    if(root.requestFullscreen){
+      await root.requestFullscreen();
+      notify("Vollbildmodus aktiviert.");
+    }else{
+      notify("Echter Vollbildmodus wird von diesem Browser nicht unterstützt. Die App nutzt die verfügbare Bildschirmfläche.");
+    }
+  }catch(e){
+    notify("Der Browser gibt den echten Vollbildmodus auf diesem Gerät nicht frei.");
+  }
+}
+
+window.addEventListener("load",()=>{
+  const params={
+    appName:"graphing",
+    width:window.innerWidth,
+    height:window.innerHeight,
+    showToolBar:true,
+    showAlgebraInput:true,
+    showMenuBar:false,
+    showZoomButtons:true,
+    enableRightClick:true,
+    allowStyleBar:true,
+    language:"de",
+    appletOnLoad:api=>{
+      ggbApi=api;
+      try{gridVisible=api.getGridVisible()}catch(e){}
+      notify("GeoGebra ist bereit.");
+    }
+  };
+
+  const applet=new GGBApplet(params,true);
   applet.inject("geogebra");
+});
 
+window.addEventListener("resize",()=>{
+  if(ggbApi&&typeof ggbApi.setSize==="function"){
+    ggbApi.setSize(window.innerWidth,window.innerHeight);
+  }
 });
 </script>
-
 </body>
 </html>
