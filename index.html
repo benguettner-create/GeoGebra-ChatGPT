@@ -1,147 +1,287 @@
 
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
 <title>GeoGebra AI</title>
 
 <script src="https://www.geogebra.org/apps/deployggb.js"></script>
 
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f4f5f7;
-  color: #202124;
+* {
+  box-sizing: border-box;
 }
 
-header {
-  background: #fff;
-  padding: 16px;
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  background: white;
+}
+
+#geogebra {
+  width: 100%;
+  height: 100%;
+}
+
+#menuButton {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ddd;
+  border-radius: 50%;
+  background: white;
+  font-size: 24px;
+  color: #333;
+}
+
+#drawer {
+  display: none;
+  position: absolute;
+  z-index: 20;
+  top: 10px;
+  left: 10px;
+  width: 280px;
+  max-height: 90%;
+  overflow-y: auto;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  box-shadow: 0 5px 25px #0003;
+  padding: 8px 0;
+}
+
+.menuTitle {
+  padding: 14px 16px;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.menuItem {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 16px;
+  border: none;
+  background: white;
+  color: #222;
+  text-align: left;
+  font-size: 15px;
+}
+
+.menuItem:active {
+  background: #eee;
+}
+
+.divider {
+  height: 1px;
+  background: #ddd;
+  margin: 7px 0;
+}
+
+#chatPanel {
+  display: none;
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  right: 0;
+  width: min(390px, 100%);
+  height: 100%;
+  padding: 20px;
+  background: white;
+  border-left: 1px solid #ddd;
+  box-shadow: -5px 0 20px #0002;
+}
+
+.chatHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid #ddd;
+  padding-bottom: 12px;
 }
 
-h2 { margin: 0; }
-
-button {
-  padding: 11px 16px;
-  border: 0;
-  border-radius: 9px;
-  background: #3975df;
-  color: white;
-  font-size: 15px;
+.chatHeader h2 {
+  margin: 0;
+  font-size: 19px;
 }
 
-main { padding: 12px; }
+#closeChat {
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  font-size: 22px;
+}
 
-#geogebra {
+#question {
   width: 100%;
-  min-height: 520px;
-  background: white;
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-#chat {
-  display: none;
-  background: white;
-  padding: 18px;
-  margin-top: 12px;
-  border-radius: 12px;
-}
-
-textarea {
-  width: 100%;
-  min-height: 100px;
+  min-height: 120px;
   padding: 12px;
-  font-size: 16px;
   border: 1px solid #ccc;
-  border-radius: 8px;
+  border-radius: 9px;
+  font-size: 16px;
 }
 
-#status {
-  color: #666;
-  font-size: 14px;
+#sendQuestion {
+  width: 100%;
+  margin-top: 10px;
+  padding: 13px;
+  border: none;
+  border-radius: 9px;
+  background: #6557d2;
+  color: white;
+  font-size: 16px;
+}
+
+#notice {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 9px;
+  background: #f3f3f5;
+  color: #555;
+  font-size: 13px;
+  line-height: 1.5;
 }
 </style>
 </head>
 
 <body>
 
-<header>
-  <h2>GeoGebra AI</h2>
-  <button onclick="toggleChat()">ChatGPT</button>
-</header>
+<div id="geogebra"></div>
 
-<main>
-  <div id="geogebra"></div>
+<button id="menuButton" onclick="toggleMenu()">☰</button>
 
-  <section id="chat">
-    <h3>ChatGPT-Assistent</h3>
-    <p>Stelle eine mathematische Frage.</p>
+<nav id="drawer">
+  <div class="menuTitle">Menü</div>
 
-    <textarea id="question"
-      placeholder="Deine mathematische Frage ..."></textarea>
+  <button class="menuItem" onclick="showMessage('Diese Funktion wird noch ergänzt.')">
+    Löschen
+  </button>
 
-    <br><br>
+  <button class="menuItem" onclick="showMessage('Dateien öffnen wird noch ergänzt.')">
+    Öffnen
+  </button>
 
-    <button onclick="askChatGPT()">
-      Mit ChatGPT öffnen
-    </button>
+  <button class="menuItem" onclick="showMessage('Teilen wird noch ergänzt.')">
+    Teilen
+  </button>
 
-    <p id="status">
-      Die Frage wird kopiert und kann in ChatGPT eingefügt werden.
-    </p>
-  </section>
-</main>
+  <button class="menuItem" onclick="showMessage('Export wird noch ergänzt.')">
+    Bild exportieren
+  </button>
+
+  <button class="menuItem" onclick="showMessage('Der offizielle GeoGebra-Prüfungsmodus ist nicht integriert.')">
+    Prüfungsmodus
+  </button>
+
+  <button class="menuItem" onclick="openChat()">
+    ✦ ChatGPT
+  </button>
+
+  <div class="divider"></div>
+
+  <button class="menuItem" onclick="showMessage('Weitere Einstellungen folgen.')">
+    Einstellungen
+  </button>
+</nav>
+
+<section id="chatPanel">
+
+  <div class="chatHeader">
+    <h2>ChatGPT</h2>
+    <button id="closeChat" onclick="closeChat()">×</button>
+  </div>
+
+  <p>
+    Stelle eine mathematische Frage.
+  </p>
+
+  <textarea
+    id="question"
+    placeholder="Deine mathematische Frage ..."
+  ></textarea>
+
+  <button id="sendQuestion" onclick="prepareQuestion()">
+    Frage vorbereiten
+  </button>
+
+  <div id="notice">
+    Die direkte ChatGPT-Verbindung ist noch nicht eingerichtet.
+  </div>
+
+</section>
 
 <script>
-function toggleChat() {
-  const chat = document.getElementById("chat");
-  chat.style.display =
-    chat.style.display === "block" ? "none" : "block";
+function toggleMenu() {
+  const menu = document.getElementById("drawer");
+
+  menu.style.display =
+    menu.style.display === "block"
+      ? "none"
+      : "block";
 }
 
-function askChatGPT() {
+function closeMenu() {
+  document.getElementById("drawer").style.display = "none";
+}
+
+function openChat() {
+  closeMenu();
+
+  document.getElementById("chatPanel").style.display = "block";
+}
+
+function closeChat() {
+  document.getElementById("chatPanel").style.display = "none";
+}
+
+function showMessage(message) {
+  closeMenu();
+  document.getElementById("notice").textContent = message;
+  document.getElementById("chatPanel").style.display = "block";
+}
+
+function prepareQuestion() {
   const question =
     document.getElementById("question").value.trim();
 
+  const notice = document.getElementById("notice");
+
   if (!question) {
-    document.getElementById("status").textContent =
-      "Bitte gib zuerst eine Frage ein.";
+    notice.textContent = "Bitte gib zuerst eine Frage ein.";
     return;
   }
 
-  navigator.clipboard.writeText(question).then(() => {
-    document.getElementById("status").textContent =
-      "Frage kopiert. Füge sie in ChatGPT ein.";
-    window.open("https://chatgpt.com/", "_blank");
-  }).catch(() => {
-    document.getElementById("status").textContent =
-      "Bitte kopiere deine Frage manuell und öffne ChatGPT.";
-    window.open("https://chatgpt.com/", "_blank");
-  });
+  notice.textContent =
+    "Deine Frage wurde eingegeben. Die echte KI-Verbindung muss noch eingerichtet werden.";
 }
 
 window.addEventListener("load", function() {
-  const params = {
-    appName: "suite",
-    width: 1200,
-    height: 650,
+
+  const parameters = {
+    appName: "graphing",
+    width: window.innerWidth,
+    height: window.innerHeight,
     showToolBar: true,
     showAlgebraInput: true,
-    showMenuBar: true,
-    enableFileFeatures: true
+    showMenuBar: false,
+    showZoomButtons: true,
+    enableRightClick: true,
+    allowStyleBar: true
   };
 
-  const applet = new GGBApplet(params, true);
+  const applet = new GGBApplet(parameters, true);
+
   applet.inject("geogebra");
+
 });
 </script>
 
